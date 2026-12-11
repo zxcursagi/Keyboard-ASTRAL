@@ -1,4 +1,4 @@
-name: Build ASTRAL Keyboard 3.1.1 APK
+name: Build ASTRAL Keyboard 4.0 APK
 
 on:
   workflow_dispatch:
@@ -7,6 +7,7 @@ on:
     paths:
       - ASTRAL_Keyboard_v3.1_UI_Refresh.zip
       - .github/workflows/main.yml
+      - scripts/astral_v4.py
 
 permissions:
   contents: read
@@ -27,36 +28,8 @@ jobs:
         run: |
           unzip -o ASTRAL_Keyboard_v3.1_UI_Refresh.zip
           test -f astral/app/build.gradle
-      - name: Fix long press and symbol layout
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("astral/app/src/main/java/com/astral/keyboard/v3/GlassKeys.java")
-          s = p.read_text(encoding="utf-8")
-          def replace_once(text, old, new):
-              if text.count(old) != 1:
-                  raise SystemExit("Unexpected source: " + old)
-              return text.replace(old, new, 1)
-          s = replace_once(s, "String[][] sy=SYMBOLS[mode-1]", "String[] sy=SYMBOLS[mode-1]")
-          s = replace_once(s, "import android.widget.PopupMenu;\n", "")
-          s = replace_once(s, "showAlternatives(k);", "commitAlternative(k);")
-          start = s.index("    void showAlternatives(Key k)")
-          end = s.index("    void fire(Key k)", start)
-          s = s[:start] + """    void commitAlternative(Key k) {
-              String opts = ALT.get(k.action.toLowerCase(Locale.ROOT));
-              if (opts == null || opts.isEmpty()) return;
-              String symbol = opts.substring(0, opts.offsetByCodePoints(0, 1));
-              if (shift) symbol = symbol.toUpperCase(Locale.ROOT);
-              fire(new Key(k.rect, symbol, symbol, false, false));
-          }
-          """ + s[end:]
-          p.write_text(s, encoding="utf-8")
-          p = Path("astral/app/build.gradle")
-          s = p.read_text(encoding="utf-8")
-          s = replace_once(s, "versionCode 4", "versionCode 5")
-          s = replace_once(s, "versionName '3.1-ui-refresh'", "versionName '3.1.1'")
-          p.write_text(s, encoding="utf-8")
-          PY
+      - name: Apply ASTRAL 4.0 source update
+        run: python3 scripts/astral_v4.py
       - name: Android SDK Direct
         run: |
           SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
@@ -75,6 +48,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ASTRAL-Glass-V3.1.1-APK
+          name: ASTRAL-Glass-V4.0-APK
           path: astral/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
