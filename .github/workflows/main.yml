@@ -41,6 +41,19 @@ jobs:
               raise SystemExit("Unexpected symbol layout declaration; inspect source archive")
           print("Symbol layout type verified")
           PY
+      - name: Fix GlassKeys symbol row type
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("astral/app/src/main/java/com/astral/keyboard/v3/GlassKeys.java")
+          s = p.read_text(encoding="utf-8")
+          old = "String[][] sy=SYMBOLS[mode-1]"
+          new = "String[] sy=SYMBOLS[mode-1]"
+          if old in s:
+              p.write_text(s.replace(old, new), encoding="utf-8")
+          elif new not in s:
+              raise SystemExit("Unexpected GlassKeys source")
+          PY
       - name: Android SDK Direct
         run: |
           SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
