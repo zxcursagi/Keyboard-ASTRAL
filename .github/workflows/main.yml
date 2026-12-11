@@ -1,4 +1,4 @@
-name: Build ASTRAL Keyboard 3.1 APK
+name: Build ASTRAL Keyboard 3.1.1 APK
 
 on:
   workflow_dispatch:
@@ -27,32 +27,35 @@ jobs:
         run: |
           unzip -o ASTRAL_Keyboard_v3.1_UI_Refresh.zip
           test -f astral/app/build.gradle
-      - name: Fix symbol layout Java type
+      - name: Fix long press and symbol layout
         run: |
           python3 - <<'PY'
           from pathlib import Path
           p = Path("astral/app/src/main/java/com/astral/keyboard/v3/GlassKeys.java")
           s = p.read_text(encoding="utf-8")
-          old = "String[][] sy=SYMBOLS[mode-1]"
-          new = "String[] sy=SYMBOLS[mode-1]"
-          if s.count(old) == 1:
-              p.write_text(s.replace(old, new), encoding="utf-8")
-          elif s.count(new) != 1:
-              raise SystemExit("Unexpected symbol layout declaration; inspect source archive")
-          print("Symbol layout type verified")
-          PY
-      - name: Fix GlassKeys symbol row type
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("astral/app/src/main/java/com/astral/keyboard/v3/GlassKeys.java")
+          def replace_once(text, old, new):
+              if text.count(old) != 1:
+                  raise SystemExit("Unexpected source: " + old)
+              return text.replace(old, new, 1)
+          s = replace_once(s, "String[][] sy=SYMBOLS[mode-1]", "String[] sy=SYMBOLS[mode-1]")
+          s = replace_once(s, "import android.widget.PopupMenu;\n", "")
+          s = replace_once(s, "showAlternatives(k);", "commitAlternative(k);")
+          start = s.index("    void showAlternatives(Key k)")
+          end = s.index("    void fire(Key k)", start)
+          s = s[:start] + """    void commitAlternative(Key k) {
+              String opts = ALT.get(k.action.toLowerCase(Locale.ROOT));
+              if (opts == null || opts.isEmpty()) return;
+              String symbol = opts.substring(0, opts.offsetByCodePoints(0, 1));
+              if (shift) symbol = symbol.toUpperCase(Locale.ROOT);
+              fire(new Key(k.rect, symbol, symbol, false, false));
+          }
+          """ + s[end:]
+          p.write_text(s, encoding="utf-8")
+          p = Path("astral/app/build.gradle")
           s = p.read_text(encoding="utf-8")
-          old = "String[][] sy=SYMBOLS[mode-1]"
-          new = "String[] sy=SYMBOLS[mode-1]"
-          if old in s:
-              p.write_text(s.replace(old, new), encoding="utf-8")
-          elif new not in s:
-              raise SystemExit("Unexpected GlassKeys source")
+          s = replace_once(s, "versionCode 4", "versionCode 5")
+          s = replace_once(s, "versionName '3.1-ui-refresh'", "versionName '3.1.1'")
+          p.write_text(s, encoding="utf-8")
           PY
       - name: Android SDK Direct
         run: |
@@ -72,6 +75,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ASTRAL-Glass-V3.1-APK
+          name: ASTRAL-Glass-V3.1.1-APK
           path: astral/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
