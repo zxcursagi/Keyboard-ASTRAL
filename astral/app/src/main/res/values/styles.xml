@@ -1,0 +1,14 @@
+<resources>
+    <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:colorAccent">#C4ADFF</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">#120F1D</item>
+        <item name="android:navigationBarColor">#120F1D</item>
+        <item name="android:windowBackground">#120F1D</item>
+    </style>
+    <style name="ImeTheme" parent="android:style/Theme.InputMethod">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorAccent">#C4ADFF</item>
+    </style>
+</resources>

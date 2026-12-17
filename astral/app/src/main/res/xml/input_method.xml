@@ -1,0 +1,1 @@
+<input-method xmlns:android="http://schemas.android.com/apk/res/android" android:settingsActivity="com.astral.keyboard.v3.SettingsActivity" android:supportsSwitchingToNextInputMethod="true" />

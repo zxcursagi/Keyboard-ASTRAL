@@ -1,13 +1,12 @@
-name: Build ASTRAL Keyboard 4.0 APK
+name: Build ASTRAL Keyboard 5.0 APK
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - ASTRAL_Keyboard_v3.1_UI_Refresh.zip
+      - 'astral/**'
       - .github/workflows/main.yml
-      - scripts/astral_v4.py
 
 permissions:
   contents: read
@@ -24,12 +23,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Extract ASTRAL 3.1
-        run: |
-          unzip -o ASTRAL_Keyboard_v3.1_UI_Refresh.zip
-          test -f astral/app/build.gradle
-      - name: Apply ASTRAL 4.0 source update
-        run: python3 scripts/astral_v4.py
       - name: Android SDK Direct
         run: |
           SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
@@ -45,9 +38,15 @@ jobs:
       - name: Compile ASTRAL APK
         working-directory: astral
         run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Validate APK
+        run: |
+          APK=astral/app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep "versionName='5.0'"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ASTRAL-Glass-V4.0-APK
+          name: ASTRAL-Glass-V5.0-APK
           path: astral/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
