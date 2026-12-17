@@ -87,13 +87,20 @@ final class ThemeCatalog {
             tmp.set(r);tmp.offset(0,density);
             p.setColor(Prefs.alpha(Color.BLACK,s.light?35:90));form(c,tmp,rad,p,style);
         }
-        int base=pressed?s.accent:s.key;
+        int base=pressed?s.accent:special?blend(s.key,s.bg,.37f):s.key;
         int fill=pressed?220:(special?Math.min(255,a+20):a);
         if(!pressed&&(style==3||style==6))fill=Math.max(10,fill/6);
         if(!pressed&&style==8)fill=Math.max(10,fill/2);
         p.setColor(Prefs.alpha(base,fill));
         if(style==4&&!pressed&&!emoji)p.setShader(shader);
         form(c,r,rad,p,style);p.setShader(null);
+        if(s.shine&&!pressed&&!emoji&&style!=6&&style!=8){
+            tmp.set(r);tmp.inset(.6f*density,.6f*density);
+            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.85f*density);
+            p.setColor(Prefs.alpha(Color.WHITE,s.light?135:72));
+            c.save();c.clipRect(r.left,r.top,r.right,r.top+r.height()*.33f);
+            form(c,tmp,rad,p,style);c.restore();p.setStyle(Paint.Style.FILL);
+        }
         if(!pressed&&style==5){
             p.setColor(Prefs.alpha(Color.WHITE,35));
             tmp.set(r.left+density,r.top+density,r.right-density,r.top+Math.max(density,r.height()*.18f));

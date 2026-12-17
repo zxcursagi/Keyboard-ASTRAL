@@ -117,7 +117,6 @@ final class GeminiTab {
                 finish(id,s,true,false);
             }catch(InterruptedException ignored){Thread.currentThread().interrupt();}
             catch(Exception|LinkageError e){finish(id,"Не удалось получить ответ Nano. Проверь поддержку устройства или открой приложение Gemini ↗.",false,false);}
-            finally{if(model!=null)model.close();}
         },"AstralNano");
         thread.start();
     }

@@ -42,15 +42,15 @@ public class SettingsActivity extends Activity {
 
         root = wrap;
         themePreview=null;
-        TextView brand=label("✦    A S T R A L     /     5.0");
+        TextView brand=label("✦    A S T R A L     /     6.0");
         brand.setTextColor(0xffcebfff);
         brand.setTextSize(17);
         root.addView(brand);
         LinearLayout tabs=new LinearLayout(this);
-        String[] pages={"Старт","Стиль","Ввод","Ещё"};
-        for(int i=0;i<4;i++){
+        String[] pages={"Старт","Стиль","Ввод","Ещё","Island"};
+        for(int i=0;i<pages.length;i++){
             int n=i;
-            TextView v=label(pages[i]);v.setPadding(0,0,0,0);v.setGravity(Gravity.CENTER);v.setTextSize(14);
+            TextView v=label(pages[i]);v.setPadding(0,0,0,0);v.setGravity(Gravity.CENTER);v.setTextSize(13);
             v.setTextColor(i==tab?0xff171026:0xffd2cce8);
             v.setBackground(panelDrawable(i==tab?0xffc8baff:0x11ffffff,0x22ffffff));
             v.setOnClickListener(z->{tab=n;currentScroll=null;show();});
@@ -71,12 +71,17 @@ public class SettingsActivity extends Activity {
         testLp.topMargin = dp(10);
         root.addView(test, testLp);
 
+        LinearLayout shortcuts=new LinearLayout(this);
+        shortcuts.addView(secondaryButton("✧  Gemini",()->{tab=3;currentScroll=null;show();}),new LinearLayout.LayoutParams(0,dp(52),1));
+        shortcuts.addView(secondaryButton("●  Island",()->{tab=4;currentScroll=null;show();}),new LinearLayout.LayoutParams(0,dp(52),1));
+        root.addView(spacer(12));root.addView(shortcuts);
         addConnectionSection();
         LinearLayout guide=sectionCard("Быстрые действия","✦   Фразы, дата и время\n✎   Редактирование выделенного текста\n◐   Стили и режим одной руки\n⇄   Перевод     ▣   Вставка из буфера");
         guide.addView(info("Проведи по пробелу для движения курсора. Зажми букву с маленьким символом, чтобы сразу вставить его."));
         root.addView(guide);
         } else if(tab==1){addThemeSection();profiles();}
         else if(tab==2){addInputSection();}
+        else if(tab==4){islandSettings();}
         else {phrases();addEmojiSection();addTranslatorSection();}
         addFooter();
 
@@ -96,7 +101,44 @@ public class SettingsActivity extends Activity {
         c.addView(primaryButton("Настроить оформление",()->{tab=1;currentScroll=null;show();}));
         return c;
     }
+    boolean awaiting;
+    void enableIsland(){
+        if(!Settings.canDrawOverlays(this)){
+            awaiting=true;
+            try{startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,android.net.Uri.parse("package:"+getPackageName())));}
+            catch(RuntimeException e){awaiting=false;toast("Разреши показ поверх приложений в настройках Android");}
+            return;
+        }
+        try{
+            p.edit().putBoolean("island",true).apply();
+            startForegroundService(new Intent(this,Island.class));
+            if(android.os.Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0)
+                requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},88);
+        }catch(RuntimeException e){p.edit().putBoolean("island",false).apply();toast("Система запретила запуск службы");}
+        show();
+    }
+    @Override protected void onResume(){
+        super.onResume();
+        if(awaiting){awaiting=false;if(Settings.canDrawOverlays(this))enableIsland();else toast("Без разрешения островок выключен");}
+    }
+    void islandSettings(){
+        LinearLayout c=sectionCard("ASTRAL Island","Нажми на капсулу, чтобы раскрыть управление плеером, громкостью и таймером. Долгое нажатие выключает островок.");
+        TextView sample=label("   ♫    •    85%   ");sample.setGravity(Gravity.CENTER);sample.setBackground(panelDrawable(0xff050508,0x665c51a9));
+        c.addView(sample,new LinearLayout.LayoutParams(-1,dp(46)));
+        c.addView(info("Показывается над приложениями после разблокировки. Содержимое уведомлений не читается. Таймер визуальный и работает, пока служба активна."));
+        c.addView(toggleRow("Запуск после перезагрузки","autoBoot",true));
+        c.addView(sliderRow("Отступ сверху, dp","offset",0,130,6));
+        c.addView(spacer(10));
+        c.addView(primaryButton(p.getBoolean("island",false)?"Применить и запустить":"Включить островок",this::enableIsland));
+        c.addView(spacer(8));
+        c.addView(outlineButton("Выключить",()->{p.edit().putBoolean("island",false).apply();stopService(new Intent(this,Island.class));show();}));
+        root.addView(c);
+    }
     void phrases(){
+        LinearLayout ai=sectionCard("✧  Gemini Nano","Нажми ✧ AI на панели клавиатуры. Введи запрос или добавь выделенный текст. Кнопка «Вставить» перенесёт ответ в приложение. Закрытие вкладки очищает диалог.");
+        ai.addView(info("Нужен телефон с поддержкой Gemini Nano. На остальных устройствах кнопка ↗ открывает установленное приложение Gemini без передачи запроса."));
+        ai.addView(toggleRow("Показывать панель инструментов","toolbar",true));
+        root.addView(ai);
         LinearLayout c=sectionCard("Быстрые фразы","По одной фразе в строке, до 24 штук. Хранятся на телефоне. Не добавляй пароли и коды.");
         EditText edit=new EditText(this);
         edit.setText(p.getString("phrases",Studio.DEFAULT));
@@ -166,6 +208,11 @@ public class SettingsActivity extends Activity {
         themePreview=new ThemePreview();
         card.addView(themePreview,lp(-1,dp(112)));
         swatches(card);
+        card.addView(label("Живой фон"));
+        card.addView(themedSpinner(new String[]{"Статичный","Северное сияние","Звёздная пыль","Волны"},p.getInt("motion",1),i->{p.edit().putInt("motion",i).apply();if(themePreview!=null)themePreview.invalidate();}));
+        card.addView(sliderRow("Скорость эффекта","speed",1,10,4));
+        card.addView(toggleRow("Блики на клавишах","shine",true));
+        card.addView(toggleRow("Сжатие при касании","squeeze",true));
         card.addView(label("Шрифт клавиш"));
         card.addView(themedSpinner(Studio.FONTS,p.getInt("font",1),i->{p.edit().putInt("font",i).apply();if(themePreview!=null)themePreview.invalidate();}));
         card.addView(toggleRow("Акцент на Enter","highlight",true));
@@ -219,6 +266,7 @@ public class SettingsActivity extends Activity {
             ink.setStyle(Paint.Style.FILL);
             ink.setColor(0xff11101b);c.drawRoundRect(0,0,getWidth(),getHeight(),dp(15),dp(15),ink);
             ink.setColor(Prefs.alpha(skin.bg,skin.opacity*255/100));c.drawRoundRect(0,0,getWidth(),getHeight(),dp(15),dp(15),ink);
+            Motion.draw(this,c,skin);
             String[] lines=GlassKeys.LETTERS[Prefs.clamp(p.getInt("layout",0),0,2)];
             float h=getHeight()/3f;
             for(int y=0;y<lines.length;y++){
@@ -302,7 +350,7 @@ public class SettingsActivity extends Activity {
     LinearLayout card() {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(1);
-        c.setBackground(panelDrawable(0x981f1e32, 0x3eC4ADFF));
+        c.setBackground(panelDrawable(0xd8191927, 0x29d3caff));
         LinearLayout.LayoutParams lp = lp(-1, -2);
         lp.topMargin = dp(14);
         c.setLayoutParams(lp);
@@ -548,7 +596,7 @@ public class SettingsActivity extends Activity {
     LinearLayout.LayoutParams lp(int w, int h) { return new LinearLayout.LayoutParams(w, h); }
 
     GradientDrawable backgroundGradient() {
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF241C43, 0xFF100F1B, 0xFF08080F});
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xff2a1f50, 0xff0c0b16, 0xff07070b});
         return g;
     }
 
