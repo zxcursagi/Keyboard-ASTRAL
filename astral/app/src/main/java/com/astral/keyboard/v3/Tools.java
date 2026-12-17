@@ -59,6 +59,7 @@ final class Tools {
             chip("абв",()->change(false));
             chip("Отменить",()->action(android.R.id.undo));
             chip("Вернуть",()->action(android.R.id.redo));
+            chip("←",()->ime.move(-1));chip("→",()->ime.move(1));
             chip("↑",()->ime.sendDownUpKeyEvents(KeyEvent.KEYCODE_DPAD_UP));
             chip("↓",()->ime.sendDownUpKeyEvents(KeyEvent.KEYCODE_DPAD_DOWN));
         }else{

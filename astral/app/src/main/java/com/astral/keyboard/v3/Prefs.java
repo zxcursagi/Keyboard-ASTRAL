@@ -21,7 +21,7 @@ final class Prefs {
             font=clamp(p.getInt("font",1),0,5);
             hints=p.getBoolean("hints",true)&&p.getBoolean("alternates",true);
             highlight=p.getBoolean("highlight",true);
-            int[][] palette={{0xff211c30,0xff71677f,0xfffaf8ff,0xffc4adff},{0xffdce0eb,0xffffffff,0xff151625,0xff6c52bf},{0xff000000,0xff272727,0xffffffff,0xffbca6ff},{0xff24143b,0xff60418d,0xfff7efff,0xffd1a0ff},{0xff112b42,0xff305b76,0xffeffaff,0xff8ee8ff},{0xff422034,0xff8b4b69,0xfffff1f6,0xffffb5d2},{0xff211c30,0xff71677f,0xfffaf8ff,0xffc4adff}};
+            int[][] palette={{0xff100e1e,0xff463e63,0xfffaf8ff,0xffc6adff},{0xffdce0eb,0xffffffff,0xff151625,0xff6c52bf},{0xff000000,0xff272727,0xffffffff,0xffbca6ff},{0xff24143b,0xff60418d,0xfff7efff,0xffd1a0ff},{0xff112b42,0xff305b76,0xffeffaff,0xff8ee8ff},{0xff422034,0xff8b4b69,0xfffff1f6,0xffffb5d2},{0xff211c30,0xff71677f,0xfffaf8ff,0xffc4adff}};
             int[] a=t<ThemeCatalog.FIRST?palette[t]:ThemeCatalog.COLORS[(t-ThemeCatalog.FIRST)/ThemeCatalog.SHAPES.length];bg=a[0];key=a[1];fg=a[2];accent=a[3];light=Color.luminance(bg)>.5;
             if(t==6){bg=color(p.getString("bg","#211C30"),bg);key=color(p.getString("key","#71677F"),key);fg=color(p.getString("fg","#FAF8FF"),fg);accent=color(p.getString("accent","#C4ADFF"),accent);light=Color.luminance(bg)>.5;}
             opacity=clamp(p.getInt("opacity",78),20,100);keyOpacity=clamp(p.getInt("keyOpacity",78),25,100);height=clamp(p.getInt("height",50),40,66);radius=clamp(p.getInt("radius",9),4,22);shape=clamp(p.getInt("shape",ThemeCatalog.shape(t)),0,9);gap=clamp(p.getInt("gap",2),1,4);textSize=clamp(p.getInt("textSize",100),80,125);

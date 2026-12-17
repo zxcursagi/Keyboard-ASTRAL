@@ -63,6 +63,12 @@ final class ThemeCatalog {
         return Math.min(Math.min(r.width(),r.height())*.5f,s.radius*density);
     }
     static Shader gradient(Prefs.Skin s,RectF r){
+        if(s.shape==0&&s.shine){
+            int a=s.keyOpacity*255/100;
+            return new LinearGradient(r.left,r.top,r.right,r.bottom,
+                new int[]{Prefs.alpha(blend(s.key,s.accent,.24f),a),Prefs.alpha(s.key,a),Prefs.alpha(blend(s.key,s.bg,.32f),a)},
+                new float[]{0,.42f,1},Shader.TileMode.CLAMP);
+        }
         if(s.shape!=4)return null;
         int a=s.keyOpacity*255/100;
         return new LinearGradient(0,r.top,0,Math.max(r.top+1,r.bottom),
@@ -92,7 +98,7 @@ final class ThemeCatalog {
         if(!pressed&&(style==3||style==6))fill=Math.max(10,fill/6);
         if(!pressed&&style==8)fill=Math.max(10,fill/2);
         p.setColor(Prefs.alpha(base,fill));
-        if(style==4&&!pressed&&!emoji)p.setShader(shader);
+        if((style==4||(style==0&&!special))&&!pressed&&!emoji)p.setShader(shader);
         form(c,r,rad,p,style);p.setShader(null);
         if(s.shine&&!pressed&&!emoji&&style!=6&&style!=8){
             tmp.set(r);tmp.inset(.6f*density,.6f*density);
