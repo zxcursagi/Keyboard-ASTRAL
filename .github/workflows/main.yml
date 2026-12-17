@@ -1,4 +1,4 @@
-name: Build ASTRAL Keyboard 5.0 APK
+name: Build ASTRAL Keyboard 6.0 APK
 
 on:
   workflow_dispatch:
@@ -27,7 +27,7 @@ jobs:
         run: |
           SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           test -f "$SDK/platforms/android-35/android.jar"
-          test -d "$SDK/build-tools/35.0.0"
+          test -d "$SDK/build-tools/36.0.0"
           printf 'sdk.dir=%s\n' "$SDK" > astral/local.properties
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
@@ -41,12 +41,12 @@ jobs:
       - name: Validate APK
         run: |
           APK=astral/app/build/outputs/apk/debug/app-debug.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep "versionName='5.0'"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep "versionName='6.0'"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ASTRAL-Glass-V5.0-APK
+          name: ASTRAL-Glass-V6.0-APK
           path: astral/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
